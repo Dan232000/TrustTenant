@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustTenant | Demo</title>
+<style>
+:root{--azul:#14477a;--azul2:#e8f0f9;--verde:#1f8a5b;--verde2:#e5f4ec;--tinta:#1d2733;--gris:#5f6b7a;--linea:#dde3ea;--fondo:#f5f7fa;--oro:#e6a100}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.5}
+header{background:var(--azul);color:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0;flex-wrap:wrap}
+.marca{font-size:1.35rem;font-weight:700}
+.lema{font-size:.85rem;opacity:.85}
+.demo{margin-left:auto;font-size:.75rem;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;padding:10px 14px;cursor:pointer;font:inherit;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button.activo{background:var(--fondo);color:var(--azul);font-weight:600}
+main.wrap{padding-top:20px;padding-bottom:40px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:24px 0 10px;color:var(--azul)}
+h3{font-size:1rem}
+.perfil{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.avatar{width:68px;height:68px;border-radius:50%;background:var(--azul2);color:var(--azul);display:grid;place-items:center;font-size:1.4rem;font-weight:700}
+.datos{flex:1;min-width:200px}
+.nota{text-align:center}
+.nota b{font-size:2.2rem;display:block;line-height:1.1}
+.estrellas{color:var(--oro);letter-spacing:2px;white-space:nowrap}
+.gris{color:var(--gris);font-size:.88rem}
+.tag{display:inline-block;font-size:.75rem;border-radius:20px;padding:2px 9px;background:var(--azul2);color:var(--azul);margin:2px 4px 2px 0}
+.tag.ok{background:var(--verde2);color:var(--verde)}
+.tag.alerta{background:#fff3da;color:#8a5a00}
+.barra{display:grid;grid-template-columns:minmax(130px,220px) 1fr 32px;gap:10px;align-items:center;margin:7px 0;font-size:.9rem}
+.pista{height:8px;background:var(--linea);border-radius:8px;overflow:hidden}
+.pista i{display:block;height:100%;background:var(--verde)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid .card{margin:0}
+.fila{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.resp{border-left:3px solid var(--verde);padding-left:10px;margin-top:10px;font-size:.9rem}
+.btn{background:var(--azul);color:#fff;border:1px solid var(--azul);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-size:.9rem;margin-top:10px}
+.btn.sec{background:#fff;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:.9rem;font-weight:600;margin-top:12px}
+select,textarea{width:100%;margin-top:4px;padding:9px;border:1px solid var(--linea);border-radius:8px;font:inherit;background:#fff}
+.elegir{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.elegir button{background:none;border:0;font-size:1.6rem;cursor:pointer;color:#c9d1da;padding:0 2px}
+.elegir button.on{color:var(--oro)}
+.check{list-style:none;margin-top:8px}
+.check li{padding:6px 0;border-bottom:1px solid var(--linea);font-size:.9rem}
+#aviso{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;display:none;width:max-content;max-width:90%}
+footer{text-align:center;padding:20px;font-size:.8rem;color:var(--gris)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19 20 5l16 14v16H4z" fill="#fff"/><path d="m12 24 6 6 11-12" fill="none" stroke="#1f8a5b" stroke-width="4"/></svg>
+      <div><div class="marca">TrustTenant</div><div class="lema">Alquilá con confianza</div></div>
+      <span class="demo">Demostración · datos ficticios</span>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main class="wrap" id="vista"></main>
+<div id="aviso" role="status"></div>
+<footer>TrustTenant complementa la revisión de ingresos, el contrato, el depósito y la entrevista; no los sustituye.<br>Proyecto académico · Fundamentos de Administración de Proyectos</footer>
+
+<script>
+// ===== Datos de ejemplo (se reinician al recargar la página) =====
+const criterios = {
+  inquilino: ["Puntualidad en los pagos","Cuidado del inmueble","Comunicación","Entrega de la propiedad"],
+  propietario: ["Estado de la propiedad","Cumplimiento del contrato","Comunicación","Devolución del depósito"]
+};
+
+const usuarios = {
+  inquilino: {nombre:"María Rodríguez", ini:"MR", rol:"Inquilina", zona:"Heredia",
+    busca:{zona:"Heredia", presupuesto:300000, mascota:true, parqueo:true, plazo:36}},
+  propietario: {nombre:"Carlos Jiménez", ini:"CJ", rol:"Propietario", zona:"Heredia"}
+};
+
+const propiedades = [
+  {id:1, nombre:"Apartamento San Francisco", zona:"Heredia", precio:280000, cuartos:2, mascota:true, parqueo:true, plazo:36, estado:"Alquilada"},
+  {id:2, nombre:"Casa Mercedes Norte", zona:"Heredia", precio:350000, cuartos:3, mascota:true, parqueo:true, plazo:36, estado:"Disponible"},
+  {id:3, nombre:"Estudio Barreal", zona:"Heredia", precio:210000, cuartos:1, mascota:false, parqueo:false, plazo:36, estado:"Disponible"}
+];
+
+// "revisar": contratos que permiten calificar (finalizados o con 6 meses cumplidos)
+const alquileres = [
+  {id:"a1", propiedad:"Apartamento San Francisco", propietario:"Carlos Jiménez", periodo:"May 2026 – Abr 2029", precio:280000, estado:"Vigente · 7 meses", revisar:true},
+  {id:"a2", propiedad:"Apartamento Los Yoses", propietario:"Ana Vargas", periodo:"Abr 2023 – Abr 2026", precio:250000, estado:"Finalizado", revisar:true},
+  {id:"a3", propiedad:"Casa en Tibás", propietario:"Luis Mora", periodo:"Mar 2020 – Mar 2023", precio:230000, estado:"Finalizado", revisar:false}
+];
+
+const resenas = {
+  inquilino: [
+    {autor:"Ana Vargas · Propietaria", fecha:"Abr 2026", contrato:"Apartamento Los Yoses", notas:[5,4,5,5], texto:"Pagó a tiempo durante todo el contrato y entregó el apartamento en buen estado."},
+    {autor:"Luis Mora · Propietario", fecha:"Mar 2023", contrato:"Casa en Tibás", notas:[4,5,4,5], texto:"Un pago se atrasó cinco días y lo avisó antes. Cuidó muy bien la casa.", respuesta:"El atraso fue por un cambio en la fecha de depósito de mi salario."}
+  ],
+  propietario: [
+    {autor:"José Solano · Inquilino", fecha:"Ene 2026", contrato:"Casa Mercedes Norte", notas:[4,5,4,5], texto:"Respetó el contrato y devolvió el depósito completo."},
+    {autor:"Paola Chaves · Inquilina", fecha:"Jun 2025", contrato:"Estudio Barreal", notas:[3,5,4,4], texto:"Buen trato. Una fuga tardó dos semanas en repararse.",
+      correccion:{estado:"pendiente", motivo:"La fuga se reparó en 8 días, no en dos semanas. Tengo la factura."}}
+  ]
+};
+
+const quejas = [
+  {contrato:"Apartamento San Francisco", autor:"María Rodríguez", estado:"pendiente",
+   texto:"El calentador de agua no funciona desde el 25 de noviembre. Ese día avisé por mensaje."}
+];
+const estadosQueja = {pendiente:"En revisión", procede:"Revisada · procede", desestimada:"Revisada · desestimada"};
+let vista = "inquilino";
+let notasForm = [0,0,0,0];
+
+// ===== Utilidades =====
+const $ = s => document.querySelector(s);
+const colones = n => "₡" + n.toLocaleString("es-CR");
+const limpio = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const promedio = a => { const v = a.filter(x => x > 0); return v.length ? v.reduce((s,x) => s+x, 0) / v.length : 0; };
+const estrellas = n => `<span class="estrellas" aria-label="${n.toFixed(1)} de 5">${"★".repeat(Math.round(n))}${"☆".repeat(5-Math.round(n))}</span>`;
+function avisar(texto){
+  const a = $("#aviso"); a.textContent = texto; a.style.display = "block";
+  clearTimeout(a.t); a.t = setTimeout(() => a.style.display = "none", 3500);
+}
+
+// ===== Perfiles =====
+function perfil(tipo){
+  const u = usuarios[tipo];
+  const lista = resenas[tipo].filter(r => r.correccion?.estado !== "retirada");
+  const total = promedio(lista.map(r => promedio(r.notas)));
+
+  const barras = criterios[tipo].map((c,i) => {
+    const p = promedio(lista.map(r => r.notas[i]));
+    return `<div class="barra"><span>${c}</span><div class="pista"><i style="width:${p*20}%"></i></div><b>${p.toFixed(1)}</b></div>`;
+  }).join("");
+
+  const comentarios = lista.map(r => {
+    const i = resenas[tipo].indexOf(r);
+    return `
+    <div class="card">
+      <div class="fila"><h3>${r.autor}</h3><div>${estrellas(promedio(r.notas))} <b>${promedio(r.notas).toFixed(1)}</b></div></div>
+      <div class="gris">${r.contrato} · ${r.fecha} <span class="tag ok">✓ Alquiler verificado</span></div>
+      <p>${limpio(r.texto)}</p>
+      ${r.respuesta ? `<div class="resp"><b>Respuesta de ${u.nombre}:</b> ${limpio(r.respuesta)}</div>`
+                    : `<button class="btn sec" onclick="responder('${tipo}',${i})">Responder</button>`}
+      ${r.correccion ? (r.correccion.estado === "pendiente"
+                        ? `<div><span class="tag alerta">Corrección solicitada · en revisión</span></div>`
+                        : `<div class="resp"><b>Moderación: la reseña se mantiene.</b> ${limpio(r.correccion.decision)}</div>`)
+                     : `<button class="btn sec" onclick="corregir('${tipo}',${i})">Solicitar corrección</button>`}
+    </div>`;
+  }).join("");
+
+  const inmuebles = tipo === "inquilino"
+    ? `<h2>Propiedades alquiladas</h2><div class="grid">${alquileres.map(a => `
+        <div class="card"><h3>${a.propiedad}</h3>
+          <div class="gris">Propietario: ${a.propietario}<br>${a.periodo}<br>${colones(a.precio)} por mes</div>
+          <span class="tag ${a.estado === "Finalizado" ? "" : "ok"}">${a.estado}</span></div>`).join("")}</div>`
+    : `<h2>Propiedades del propietario</h2><div class="grid">${propiedades.map(p => `
+        <div class="card"><h3>${p.nombre}</h3>
+          <div class="gris">${p.zona} · ${p.cuartos} ${p.cuartos === 1 ? "cuarto" : "cuartos"}<br>${colones(p.precio)} por mes<br>
+          ${p.mascota ? "Acepta mascotas" : "Sin mascotas"} · ${p.parqueo ? "Con parqueo" : "Sin parqueo"}</div>
+          <span class="tag ${p.estado === "Disponible" ? "ok" : ""}">${p.estado}</span></div>`).join("")}</div>`;
+
+  return `
+    <div class="card perfil">
+      <div class="avatar">${u.ini}</div>
+      <div class="datos"><h3>${u.nombre}</h3><div class="gris">${u.rol} · ${u.zona}</div>
+        <span class="tag ok">✓ Identidad verificada</span></div>
+      <div class="nota"><b>${total.toFixed(1)}</b>${estrellas(total)}<div class="gris">${lista.length} ${lista.length === 1 ? "reseña" : "reseñas"}</div></div>
+    </div>
+    <div class="card"><h3>Calificación por criterio</h3>${barras}</div>
+    ${inmuebles}
+    <h2>Reseñas recibidas</h2>${comentarios}`;
+}
+
+function responder(tipo,i){
+  const t = prompt("Escribí tu respuesta:");
+  if (t && t.trim()){ resenas[tipo][i].respuesta = t.trim(); pintar(); avisar("Respuesta publicada."); }
+}
+function corregir(tipo,i){
+  const motivo = prompt("¿Qué dato de la reseña considerás incorrecto?");
+  if (!motivo || !motivo.trim()) return;
+  resenas[tipo][i].correccion = {estado:"pendiente", motivo:motivo.trim()};
+  pintar(); avisar("Solicitud enviada. Una persona revisará el caso.");
+}
+
+// ===== Compatibilidad =====
+function compatibilidad(){
+  const b = usuarios.inquilino.busca;
+  const tarjetas = propiedades.filter(p => p.estado === "Disponible").map(p => {
+    const puntos = [
+      [p.zona === b.zona, `Zona: ${p.zona}`],
+      [p.precio <= b.presupuesto, `Precio ${colones(p.precio)} (presupuesto ${colones(b.presupuesto)})`],
+      [!b.mascota || p.mascota, p.mascota ? "Acepta su mascota" : "No acepta mascotas"],
+      [!b.parqueo || p.parqueo, p.parqueo ? "Tiene parqueo" : "No tiene parqueo"],
+      [p.plazo === b.plazo, `Plazo de ${p.plazo} meses`]
+    ];
+    const pct = Math.round(puntos.filter(x => x[0]).length / puntos.length * 100);
+    return `<div class="card">
+      <div class="fila"><h3>${p.nombre}</h3><span class="tag ${pct >= 80 ? "ok" : "alerta"}">${pct}% compatible</span></div>
+      <ul class="check">${puntos.map(x => `<li>${x[0] ? "✅" : "⚠️"} ${x[1]}</li>`).join("")}</ul></div>`;
+  }).join("");
+  return `<div class="card"><h3>¿El perfil se ajusta a la propiedad?</h3>
+      <p class="gris">Comparamos lo que busca ${usuarios.inquilino.nombre} (con su autorización) con las características de cada propiedad disponible.
+      Es una guía: la plataforma no aprueba ni rechaza a nadie de forma automática.</p></div>
+    <div class="grid">${tarjetas}</div>`;
+}
+
+// ===== Nueva reseña o queja =====
+function calificar(){
+  notasForm = [0,0,0,0];
+  const lista = quejas.map(q => `<div class="card"><div class="fila"><h3>${q.contrato}</h3><span class="tag alerta">${estadosQueja[q.estado]}</span></div>
+    <div class="gris">Presentada por ${q.autor}</div><p>${limpio(q.texto)}</p></div>`).join("");
+  return `
+    <form class="card" onsubmit="enviar(event)">
+      <h3>Nueva reseña o queja</h3>
+      <p class="gris">Disponible al finalizar el contrato o cada 6 meses, solo sobre alquileres verificados.</p>
+      <label>Soy<select id="quien" onchange="notasForm=[0,0,0,0];dibujarCriterios()">
+        <option value="propietario">Propietario: voy a evaluar a mi inquilina</option>
+        <option value="inquilino">Inquilina: voy a evaluar a mi propietario</option></select></label>
+      <label>Contrato<select id="contrato" onchange="notasForm=[0,0,0,0];dibujarCriterios()"></select></label>
+      <label>Tipo<select id="tipo" onchange="dibujarCriterios()">
+        <option value="resena">Reseña con calificación</option><option value="queja">Queja</option></select></label>
+      <div id="criterios"></div>
+      <label>Hechos del contrato<textarea id="texto" rows="3" required placeholder="Ej.: El pago de octubre se hizo con 3 días de atraso."></textarea></label>
+      <p class="gris">No se permite calificar por nacionalidad, religión, orientación sexual, salud, opiniones políticas ni composición familiar.</p>
+      <button class="btn" id="boton">Enviar</button>
+    </form>
+    ${lista ? `<h2>Estado de las quejas</h2>${lista}` : ""}`;
+}
+
+// Carlos solo puede evaluar contratos suyos; María evalúa al propietario del contrato.
+// La demo muestra únicamente los perfiles de María y Carlos.
+function dibujarCriterios(){
+  const quien = $("#quien").value, sel = $("#contrato");
+  const propios = alquileres.filter(a => a.revisar && a.propietario === usuarios.propietario.nombre);
+  const previo = sel.value;
+  sel.innerHTML = propios.map(a => `<option value="${a.id}">${a.propiedad} (${a.estado})</option>`).join("");
+  if (previo) sel.value = previo;
+
+  const a = alquileres.find(x => x.id === sel.value);
+  const evaluado = quien === "propietario" ? "inquilino" : "propietario";
+  const vigente = a.estado !== "Finalizado";
+  const hecha = a["hecha_" + quien];
+  const esQueja = $("#tipo").value === "queja";
+
+  $("#criterios").innerHTML = esQueja
+    ? `<p class="gris">La queja no se publica ni cambia el puntaje: primero la revisa una persona.</p>`
+    : criterios[evaluado].map((c,i) => {
+        // La entrega y el depósito solo se evalúan cuando el contrato terminó
+        if (i === 3 && vigente) return `<div class="elegir"><span>${c}</span><span class="gris">Se evalúa al finalizar</span></div>`;
+        return `<div class="elegir"><span>${c}</span><span>${[1,2,3,4,5].map(n =>
+          `<button type="button" class="${n <= notasForm[i] ? "on" : ""}" aria-label="${c}: ${n} de 5" onclick="notasForm[${i}]=${n};dibujarCriterios()">★</button>`).join("")}</span></div>`;
+      }).join("") + (hecha ? `<p><span class="tag alerta">Ya enviaste la reseña de este periodo</span></p>` : "");
+  $("#boton").disabled = !esQueja && !!hecha;
+}
+
+function enviar(e){
+  e.preventDefault();
+  const quien = $("#quien").value, a = alquileres.find(x => x.id === $("#contrato").value);
+  const evaluado = quien === "propietario" ? "inquilino" : "propietario";
+  const texto = $("#texto").value.trim();
+  if (!texto) return avisar("Describí los hechos antes de enviar.");
+
+  if ($("#tipo").value === "queja"){
+    quejas.unshift({contrato:a.propiedad, autor:usuarios[quien].nombre, texto, estado:"pendiente"});
+    pintar(); return avisar("Queja registrada. Queda en revisión.");
+  }
+  const necesarias = a.estado !== "Finalizado" ? 3 : 4;
+  if (notasForm.slice(0,necesarias).includes(0)) return avisar("Calificá todos los criterios.");
+
+  resenas[evaluado].unshift({autor:`${usuarios[quien].nombre} · ${usuarios[quien].rol}`, fecha:"Dic 2026",
+    contrato:a.propiedad, notas:[...notasForm], texto});
+  a["hecha_" + quien] = true;
+  ir(evaluado);
+  avisar("Reseña publicada. El puntaje se actualizó.");
+}
+
+// ===== Moderador =====
+function casos(){
+  const lista = quejas.map((q,i) => ({clave:"q"+i, tipo:"Queja", titulo:q.contrato, quien:q.autor, item:q,
+    detalle:`<p>${limpio(q.texto)}</p>`,
+    acciones:[["procede","La queja procede"],["desestimada","Desestimar"]]}));
+  Object.entries(resenas).forEach(([tipo,rs]) => rs.forEach((r,i) => {
+    if (!r.correccion) return;
+    lista.push({clave:`c-${tipo}-${i}`, tipo:"Solicitud de corrección", titulo:r.contrato, quien:usuarios[tipo].nombre, item:r.correccion,
+      detalle:`<p class="gris">Reseña de ${r.autor}:</p><p>${limpio(r.texto)}</p>
+               <div class="resp"><b>Motivo de la solicitud:</b> ${limpio(r.correccion.motivo)}</div>`,
+      acciones:[["mantenida","Mantener reseña"],["retirada","Retirar reseña"]]});
+  }));
+  return lista;
+}
+
+function moderador(){
+  const todos = casos();
+  const pendientes = todos.filter(c => c.item.estado === "pendiente");
+  const resueltos = todos.filter(c => c.item.estado !== "pendiente");
+  const nombres = {...estadosQueja, mantenida:"Reseña mantenida", retirada:"Reseña retirada"};
+  const encabezado = c => `<div class="fila"><h3>${c.titulo}</h3><span class="tag">${c.tipo}</span></div>
+    <div class="gris">Presentada por ${c.quien}</div>`;
+
+  return `
+    <div class="card"><h3>Panel del moderador</h3>
+      <p class="gris">Una persona revisa cada caso y deja por escrito el motivo de su decisión.</p>
+      <span class="tag alerta">${pendientes.length} pendientes</span><span class="tag ok">${resueltos.length} resueltos</span></div>
+    <h2>Casos pendientes</h2>
+    ${pendientes.map(c => `<div class="card">${encabezado(c)}${c.detalle}
+      <label>Motivo de la decisión<textarea id="m-${c.clave}" rows="2"></textarea></label>
+      ${c.acciones.map(([estado,texto],n) =>
+        `<button class="btn ${n ? "sec" : ""}" onclick="resolver('${c.clave}','${estado}')">${texto}</button>`).join(" ")}
+    </div>`).join("") || `<div class="card gris">No hay casos pendientes.</div>`}
+    ${resueltos.length ? `<h2>Historial de decisiones</h2>` + resueltos.map(c => `<div class="card">${encabezado(c)}${c.detalle}
+      <span class="tag ok">${nombres[c.item.estado]}</span>
+      <p class="gris">Motivo: ${limpio(c.item.decision)}</p></div>`).join("") : ""}`;
+}
+
+function resolver(clave,estado){
+  const motivo = $("#m-" + clave).value.trim();
+  if (!motivo) return avisar("Escribí el motivo de la decisión.");
+  const caso = casos().find(c => c.clave === clave);
+  caso.item.estado = estado;
+  caso.item.decision = motivo;
+  pintar(); avisar("Decisión registrada.");
+}
+
+// ===== Navegación =====
+const pestanas = {inquilino:"Perfil de cliente", propietario:"Perfil de propietario", compat:"Compatibilidad", calificar:"Reseñas y quejas", moderador:"Moderador"};
+function pintar(){
+  $("#nav").innerHTML = Object.entries(pestanas).map(([k,v]) =>
+    `<button class="${k === vista ? "activo" : ""}" onclick="ir('${k}')">${v}</button>`).join("");
+  $("#vista").innerHTML = vista === "compat" ? compatibilidad() : vista === "calificar" ? calificar() : vista === "moderador" ? moderador() : perfil(vista);
+  if (vista === "calificar") dibujarCriterios();
+}
+function ir(v){ vista = v; pintar(); scrollTo(0,0); }
+pintar();
+</script>
+</body>
+</html>
