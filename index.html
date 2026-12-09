@@ -14,8 +14,8 @@ header{background:var(--azul);color:#fff}
 .marca{font-size:1.35rem;font-weight:700}
 .lema{font-size:.85rem;opacity:.85}
 .demo{margin-left:auto;font-size:.75rem;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav button{background:none;border:0;color:#fff;padding:10px 14px;cursor:pointer;font:inherit;border-radius:8px 8px 0 0;white-space:nowrap}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#fff;padding:10px 9px;cursor:pointer;font:inherit;font-size:.92rem;border-radius:8px 8px 0 0;white-space:nowrap}
 nav button.activo{background:var(--fondo);color:var(--azul);font-weight:600}
 main.wrap{padding-top:20px;padding-bottom:40px}
 .card{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:18px;margin-bottom:16px}
@@ -300,6 +300,33 @@ function catalogo(){
         <div>${estrellas(r)} <b>${r.toFixed(1)}</b></div></div>`; }).join("")}</div>`;
 }
 
+// ===== Planes y precios =====
+const planes = [
+  {nombre:"Plan gratuito", para:"Inquilinos", precio:"₡0", nota:"Siempre gratis",
+   items:["Registro y verificación básica","Acceso a su propio perfil","Consulta de las referencias recibidas","Derecho de respuesta y solicitud de corrección","Invitar a un antiguo propietario a registrar una referencia","Enlace básico para compartir el perfil"]},
+  {nombre:"Plan básico", para:"Propietarios particulares", precio:"Gratis o promocional", nota:"Durante el piloto",
+   items:["Cantidad limitada de propiedades","Creación de referencias","Consulta de perfiles con autorización","Número limitado de reportes al mes","Soporte estándar"]},
+  {nombre:"Plan profesional", para:"Propietarios frecuentes y pequeños administradores", precio:"₡5.000 – ₡8.000", nota:"por mes · precio preliminar",
+   items:["Administración de varias propiedades","Mayor cantidad de consultas","Reportes descargables","Historial de consultas","Alertas sobre solicitudes","Soporte prioritario","Seguimiento básico de candidatos"]},
+  {nombre:"Plan empresarial", para:"Inmobiliarias y administradores de propiedades", precio:"Desde ₡20.000", nota:"por mes · según usuarios, propiedades o consultas",
+   items:["Estadísticas para inmobiliarias","Precio ajustado al volumen de uso","Descuento por volumen","Convenios con asociaciones de propietarios o condominios"]}
+];
+function planesPrecios(){
+  return `<div class="card"><h3>Planes y precios</h3>
+      <p class="gris">Los precios son preliminares: se validarán en el piloto con encuestas, entrevistas y pruebas de precio (por ejemplo ₡4.900, ₡6.900 y ₡8.900).</p></div>
+    <div class="grid">${planes.map(p => `
+      <div class="card"><h3>${p.nombre}</h3><div class="gris">${p.para}</div>
+        <p><b style="font-size:1.3rem">${p.precio}</b><br><span class="gris">${p.nota}</span></p>
+        <ul class="check">${p.items.map(i => `<li>✅ ${i}</li>`).join("")}</ul></div>`).join("")}</div>
+    <h2>Descuentos e incentivos</h2>
+    <div class="card"><ul class="check">
+      <li>Prueba gratuita del plan profesional por 30 días</li>
+      <li>Descuento de 10 % a 15 % por pago anual</li>
+      <li>Precio preferencial durante los primeros 3 meses para participantes del piloto</li>
+      <li>Créditos de consulta por invitar a usuarios que completen una relación verificada</li>
+    </ul><p class="gris">Los incentivos no condicionan el derecho de cada persona a consultar, corregir o eliminar sus datos.</p></div>`;
+}
+
 // ===== Moderador =====
 function casos(){
   const lista = quejas.map((q,i) => ({clave:"q"+i, tipo:"Queja", titulo:q.contrato, quien:q.autor, item:q,
@@ -348,11 +375,11 @@ function resolver(clave,estado){
 }
 
 // ===== Navegación =====
-const pestanas = {inquilino:"Perfil de cliente", propietario:"Perfil de propietario", catalogo:"Catálogo", compat:"Compatibilidad", calificar:"Reseñas y quejas", moderador:"Moderador"};
+const pestanas = {inquilino:"Perfil de cliente", propietario:"Perfil de propietario", catalogo:"Catálogo", compat:"Compatibilidad", calificar:"Reseñas y quejas", planes:"Planes y precios", moderador:"Moderador"};
 function pintar(){
   $("#nav").innerHTML = Object.entries(pestanas).map(([k,v]) =>
     `<button class="${k === vista ? "activo" : ""}" onclick="ir('${k}')">${v}</button>`).join("");
-  $("#vista").innerHTML = vista === "catalogo" ? catalogo() : vista === "compat" ? compatibilidad() : vista === "calificar" ? calificar() : vista === "moderador" ? moderador() : perfil(vista);
+  $("#vista").innerHTML = vista === "catalogo" ? catalogo() : vista === "compat" ? compatibilidad() : vista === "calificar" ? calificar() : vista === "planes" ? planesPrecios() : vista === "moderador" ? moderador() : perfil(vista);
   if (vista === "calificar") dibujarCriterios();
 }
 function ir(v){ vista = v; pintar(); scrollTo(0,0); }
