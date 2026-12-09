@@ -58,14 +58,14 @@ footer{text-align:center;padding:20px;font-size:.8rem;color:var(--gris)}
     <div class="top">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 19 20 5l16 14v16H4z" fill="#fff"/><path d="m12 24 6 6 11-12" fill="none" stroke="#1f8a5b" stroke-width="4"/></svg>
       <div><div class="marca">TrustTenant</div><div class="lema">Alquilá con confianza</div></div>
-      <span class="demo">Demostración · datos ficticios</span>
+      
     </div>
     <nav id="nav"></nav>
   </div>
 </header>
 <main class="wrap" id="vista"></main>
 <div id="aviso" role="status"></div>
-<footer>TrustTenant complementa la revisión de ingresos, el contrato, el depósito y la entrevista; no los sustituye.<br>Proyecto académico · Fundamentos de Administración de Proyectos</footer>
+<footer>TrustTenant Demostración · G6_AN_405_PR-STEM · Fundamentos de Administración de Proyectos</footer>
 
 <script>
 // ===== Datos de ejemplo (se reinician al recargar la página) =====
@@ -277,6 +277,29 @@ function enviar(e){
   avisar("Reseña publicada. El puntaje se actualizó.");
 }
 
+// ===== Catálogo =====
+const otrasPropiedades = [
+  {nombre:"Apartamento Los Yoses", dueno:"Ana Vargas", zona:"San José", precio:260000, cuartos:2, estado:"Disponible"},
+  {nombre:"Casa en Tibás", dueno:"Luis Mora", zona:"San José", precio:240000, cuartos:3, estado:"Disponible"},
+  {nombre:"Apartamento La Sabana", dueno:"Rebeca Araya", zona:"San José", precio:320000, cuartos:2, estado:"Alquilada"}
+];
+const ratingsOtros = {"Ana Vargas":4.8, "Luis Mora":4.5, "Rebeca Araya":3.9};
+function ratingDe(dueno){
+  if (dueno !== usuarios.propietario.nombre) return ratingsOtros[dueno];
+  return promedio(resenas.propietario.filter(r => r.correccion?.estado !== "retirada").map(r => promedio(r.notas)));
+}
+function catalogo(){
+  const todas = propiedades.map(p => ({...p, dueno:usuarios.propietario.nombre})).concat(otrasPropiedades);
+  return `<div class="card"><h3>Catálogo de propiedades</h3>
+      <p class="gris">Cada propiedad muestra la calificación de su propietario, construida con reseñas de alquileres verificados.</p></div>
+    <div class="grid">${todas.map(p => { const r = ratingDe(p.dueno); return `
+      <div class="card"><div class="fila"><h3>${p.nombre}</h3><span class="tag ${p.estado === "Disponible" ? "ok" : ""}">${p.estado}</span></div>
+        <div class="gris">${p.zona} · ${p.cuartos} cuartos</div>
+        <p><b>${colones(p.precio)}</b> por mes</p>
+        <div class="gris">Propietario: ${p.dueno}</div>
+        <div>${estrellas(r)} <b>${r.toFixed(1)}</b></div></div>`; }).join("")}</div>`;
+}
+
 // ===== Moderador =====
 function casos(){
   const lista = quejas.map((q,i) => ({clave:"q"+i, tipo:"Queja", titulo:q.contrato, quien:q.autor, item:q,
@@ -325,11 +348,11 @@ function resolver(clave,estado){
 }
 
 // ===== Navegación =====
-const pestanas = {inquilino:"Perfil de cliente", propietario:"Perfil de propietario", compat:"Compatibilidad", calificar:"Reseñas y quejas", moderador:"Moderador"};
+const pestanas = {inquilino:"Perfil de cliente", propietario:"Perfil de propietario", catalogo:"Catálogo", compat:"Compatibilidad", calificar:"Reseñas y quejas", moderador:"Moderador"};
 function pintar(){
   $("#nav").innerHTML = Object.entries(pestanas).map(([k,v]) =>
     `<button class="${k === vista ? "activo" : ""}" onclick="ir('${k}')">${v}</button>`).join("");
-  $("#vista").innerHTML = vista === "compat" ? compatibilidad() : vista === "calificar" ? calificar() : vista === "moderador" ? moderador() : perfil(vista);
+  $("#vista").innerHTML = vista === "catalogo" ? catalogo() : vista === "compat" ? compatibilidad() : vista === "calificar" ? calificar() : vista === "moderador" ? moderador() : perfil(vista);
   if (vista === "calificar") dibujarCriterios();
 }
 function ir(v){ vista = v; pintar(); scrollTo(0,0); }
